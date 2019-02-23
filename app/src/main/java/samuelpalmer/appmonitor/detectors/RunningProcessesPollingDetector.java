@@ -2,6 +2,7 @@ package samuelpalmer.appmonitor.detectors;
 
 import android.annotation.TargetApi;
 import android.app.ActivityManager;
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -33,7 +34,7 @@ public class RunningProcessesPollingDetector extends PollingDetector {
     }
 
     @Override
-    protected void pollInternal() {
+    protected ComponentName pollInternal() {
         List<ActivityManager.RunningAppProcessInfo> processes = am.getRunningAppProcesses();
         for (ActivityManager.RunningAppProcessInfo process : processes) {
             if (
@@ -53,7 +54,6 @@ public class RunningProcessesPollingDetector extends PollingDetector {
                 if (state == PROCESS_STATE_TOP) {
                     String[] processNameParts = process.processName.split(":");
                     String packageName = processNameParts[0];
-                    setTopApp(packageName, null);
 
                     /*
                      If multiple candidate processes can get here,
@@ -61,12 +61,13 @@ public class RunningProcessesPollingDetector extends PollingDetector {
                      The first one provided by the OS seems to be
                      the one being switched to, so we stop here.
                      */
-                    return;
+
+                    return new ComponentName(packageName, "");
                 }
             }
         }
 
-        setTopApp(null, null);
+        return null;
     }
 
     public static boolean isSupported() {

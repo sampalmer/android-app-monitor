@@ -2,6 +2,7 @@ package samuelpalmer.appmonitor.detectors;
 
 import android.annotation.TargetApi;
 import android.app.usage.UsageEvents;
+import android.content.ComponentName;
 import android.content.Context;
 import android.os.Build;
 
@@ -13,7 +14,7 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
     }
 
     @Override
-    protected void pollInternal() {
+    protected ComponentName pollInternal() {
         long now = System.currentTimeMillis();
 
         // TODO: Only look back as far as your last call to this method to save performance
@@ -28,16 +29,18 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
                 // Apparently you need to always loop through all available events to avoid a crash: https://stackoverflow.com/a/50896301/238753
                 usageEvents.getNextEvent(event);
 
-                // TODO: Only consider events that correspond to an activity?
-
                 if (event.getEventType() == UsageEvents.Event.MOVE_TO_FOREGROUND && event.getTimeStamp() > latestEventTime) {
+                    // It looks safe to assume that MOVE_TO_FOREGROUND is for an activity: https://raw.githubusercontent.com/aosp-mirror/platform_frameworks_base/master/services/core/java/com/android/server/am/ActivityManagerService.java
                     latestEventPackage = event.getPackageName();
                     latestEventClassName = event.getClassName();
                     latestEventTime = event.getTimeStamp();
                 }
             }
 
-        setTopApp(latestEventPackage, latestEventClassName);
+        if (latestEventPackage == null)
+            return null;
+        else
+            return new ComponentName(latestEventPackage, latestEventClassName == null ? "" : latestEventClassName);
     }
 
 }

@@ -4,8 +4,11 @@ import android.annotation.SuppressLint;
 import android.app.Notification;
 import android.app.NotificationChannel;
 import android.app.NotificationManager;
+import android.app.PendingIntent;
 import android.app.Service;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.media.AudioAttributes;
 import android.os.Build;
 import android.os.IBinder;
 import android.util.Log;
@@ -27,12 +30,18 @@ public class AppMonitorService extends Service {
     public void onCreate() {
         super.onCreate();
 
+        Intent mainActivityIntent = new Intent(this, MainActivity.class);
+        PendingIntent mainActivityPendingIntent = PendingIntent.getActivity(this, 1, mainActivityIntent, PendingIntent.FLAG_UPDATE_CURRENT);
+
         Notification.Builder notificationBuilder = new Notification.Builder(this)
                 .setContentTitle("App monitor running")
+                .setContentIntent(mainActivityPendingIntent)
                 .setSmallIcon(android.R.drawable.ic_media_ff);
 
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             NotificationChannel channel = new NotificationChannel(NOTIFICATION_CHANNEL_MAIN, "Main", NotificationManager.IMPORTANCE_DEFAULT);
+            channel.setSound(null, new AudioAttributes.Builder().build());
+
             NotificationManager notificationManager = getSystemService(NotificationManager.class);
             notificationManager.createNotificationChannel(channel);
             notificationBuilder.setChannelId(NOTIFICATION_CHANNEL_MAIN);
@@ -65,8 +74,10 @@ public class AppMonitorService extends Service {
         @Override
         public void onChanged() {
             Log.i(TAG, "Activity changed");
-            for (Detector detector : detectors)
-                Log.i(TAG, detector.getClass().getSimpleName() + ": " + detector.getTopAppPackage() + "/" + detector.getTopAppActivity() + "\n");
+            for (Detector detector : detectors) {
+                ComponentName activity = detector.getTopActivity();
+                Log.i(TAG, detector.getClass().getSimpleName() + ": " + (activity == null ? null : activity.flattenToShortString()));
+            }
         }
     };
 

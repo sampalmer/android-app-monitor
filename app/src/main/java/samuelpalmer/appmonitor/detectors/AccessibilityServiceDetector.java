@@ -45,11 +45,7 @@ public final class AccessibilityServiceDetector extends Detector {
         @Override
         public void onActivityChanged() {
             ComponentName topActivity = AppMonitorAccessibilityService.getTopActivity();
-
-            if (topActivity == null)
-                setTopApp(null, null);
-            else
-                setTopApp(topActivity.getPackageName(), topActivity.getClassName());
+            setTopActivity(topActivity);
         }
     };
 

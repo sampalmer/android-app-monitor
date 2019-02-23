@@ -4,8 +4,8 @@ import android.annotation.SuppressLint;
 import android.annotation.TargetApi;
 import android.app.usage.UsageStats;
 import android.app.usage.UsageStatsManager;
+import android.content.ComponentName;
 import android.content.Context;
-import android.content.Intent;
 import android.os.Build;
 
 import java.util.List;
@@ -19,7 +19,7 @@ public class UsageStatsAggregatePollingDetector extends UsageStatsPollingDetecto
     }
 
     @Override
-    protected void pollInternal() {
+    protected ComponentName pollInternal() {
         long now = System.currentTimeMillis();
 
         // TODO: Only look back as far as your last call to this method to save performance
@@ -37,7 +37,10 @@ public class UsageStatsAggregatePollingDetector extends UsageStatsPollingDetecto
                     latestEventTime = app.getLastTimeUsed();
                 }
 
-        setTopApp(latestEventPackage, null);
+        if (latestEventPackage == null)
+            return null;
+        else
+            return new ComponentName(latestEventPackage, "");
     }
 
 }

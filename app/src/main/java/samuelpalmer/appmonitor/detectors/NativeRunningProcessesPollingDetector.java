@@ -1,5 +1,6 @@
 package samuelpalmer.appmonitor.detectors;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Build;
@@ -20,10 +21,10 @@ public class NativeRunningProcessesPollingDetector extends PollingDetector {
     }
 
     @Override
-    protected void pollInternal() {
+    protected ComponentName pollInternal() {
         List<AndroidAppProcess> runningForegroundApps = AndroidProcesses.getRunningForegroundApps(context);
         String packageName = runningForegroundApps.get(0).getPackageName();
-        setTopApp(packageName, null);
+        return new ComponentName(packageName, "");
     }
 
     public static boolean isSupported() {

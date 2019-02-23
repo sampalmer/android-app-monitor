@@ -1,5 +1,6 @@
 package samuelpalmer.appmonitor.detectors;
 
+import android.content.ComponentName;
 import android.content.Context;
 
 abstract class PollingDetector extends Detector {
@@ -23,11 +24,12 @@ abstract class PollingDetector extends Detector {
     private final Runnable poll = new Runnable() {
         @Override
         public void run() {
-            pollInternal();
+            ComponentName topActivity = pollInternal();
+            setTopActivity(topActivity);
             handler.postDelayed(poll, POLL_INTERVAL_MILLIS);
         }
     };
 
-    protected abstract void pollInternal();
+    protected abstract ComponentName pollInternal();
 
 }

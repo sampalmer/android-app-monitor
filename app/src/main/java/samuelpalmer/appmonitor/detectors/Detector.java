@@ -1,11 +1,11 @@
 package samuelpalmer.appmonitor.detectors;
 
+import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 
 import samuelpalmer.appmonitor.ObjectUtils;
@@ -16,8 +16,7 @@ public abstract class Detector {
     private final Listener listener;
     protected final Handler handler;
 
-    private String topAppPackage;
-    private String topAppActivity;
+    private ComponentName topActivity;
 
     public Detector(Context context, Listener listener) {
         if (context == null)
@@ -35,13 +34,11 @@ public abstract class Detector {
     public abstract String makeAcquirePermissionMessage();
     public abstract void start();
     public abstract void stop();
-    public String getTopAppPackage() { return topAppPackage; }
-    public String getTopAppActivity() { return topAppActivity; }
+    public ComponentName getTopActivity() { return topActivity; }
 
-    protected void setTopApp(String newTopAppPackage, String newTopAppActivity) {
-        if (!ObjectUtils.equals(topAppPackage, newTopAppPackage) || !ObjectUtils.equals(topAppActivity, newTopAppActivity)) {
-            topAppPackage = newTopAppPackage;
-            topAppActivity = newTopAppActivity;
+    protected void setTopActivity(ComponentName newTopActivity) {
+        if (!ObjectUtils.equals(topActivity, newTopActivity)) {
+            topActivity = newTopActivity;
             listener.onChanged();
         }
     }
