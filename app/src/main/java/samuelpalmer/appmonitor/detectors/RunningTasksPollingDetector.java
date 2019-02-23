@@ -19,9 +19,17 @@ public class RunningTasksPollingDetector extends PollingDetector {
 
     @Override
     protected void pollInternal() {
-        List<ActivityManager.RunningTaskInfo> taskInfo = am.getRunningTasks(1);
-        ComponentName componentInfo = taskInfo.get(0).topActivity;
-        setTopApp(componentInfo.getPackageName(), componentInfo.getClassName());
+        List<ActivityManager.RunningTaskInfo> runningTasks = am.getRunningTasks(1);
+        if (runningTasks != null && !runningTasks.isEmpty()) {
+            ActivityManager.RunningTaskInfo topRunningTask = runningTasks.get(0);
+            if (topRunningTask != null) {
+                ComponentName componentInfo = topRunningTask.topActivity;
+                setTopApp(componentInfo.getPackageName(), componentInfo.getClassName());
+                return;
+            }
+        }
+
+        setTopApp(null, null);
     }
 
     public static boolean isSupported() {
