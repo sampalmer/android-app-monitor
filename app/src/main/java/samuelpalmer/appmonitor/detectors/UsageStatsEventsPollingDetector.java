@@ -5,27 +5,40 @@ import android.app.usage.UsageEvents;
 import android.content.ComponentName;
 import android.content.Context;
 import android.os.Build;
+import android.util.Log;
 
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
 public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
+
+    private long previousPollActivityTime;
 
     public UsageStatsEventsPollingDetector(Context context, Listener listener) {
         super(context, listener);
     }
 
     @Override
+    public void start() {
+        super.start();
+        previousPollActivityTime = 0;
+    }
+
+    @Override
     protected ComponentName pollInternal() {
         long now = System.currentTimeMillis();
 
-        // TODO: Only look back as far as your last call to this method to save performance
-        UsageEvents usageEvents = usageStatsManager.queryEvents(now - 1000 * 10000, now);
-        UsageEvents.Event event = new UsageEvents.Event();
+        // Only looking back as far as the last update to minimise resource usage
+        UsageEvents usageEvents = usageStatsManager.queryEvents(previousPollActivityTime > 0 ? previousPollActivityTime - 1 : 0, now);
+        boolean gotEvents = false;
         long latestEventTime = -1;
         String latestEventPackage = null;
         String latestEventClassName = null;
 
-        if (usageEvents != null)
+        if (usageEvents != null) {
+            UsageEvents.Event event = new UsageEvents.Event();
+
             while (usageEvents.hasNextEvent()) {
+                gotEvents = true;
+
                 // Apparently you need to always loop through all available events to avoid a crash: https://stackoverflow.com/a/50896301/238753
                 usageEvents.getNextEvent(event);
 
@@ -36,9 +49,23 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
                     latestEventTime = event.getTimeStamp();
                 }
             }
+        }
 
-        if (latestEventPackage == null)
-            return null;
+        // TODO: Do something properly here
+        if (!gotEvents) {
+            Log.w(getClass().getSimpleName(), "Didn't get any usage events. Usage permission is probably missing.");
+            throw new RuntimeException("Didn't get any usage events. Usage permission is probably missing.");
+        }
+
+        if (latestEventTime > previousPollActivityTime)
+            previousPollActivityTime = latestEventTime;
+
+        if (latestEventPackage == null) {
+            Log.w(getClass().getSimpleName(), "Didn't find the top activity. This shouldn't be possible.");
+
+            // We didn't get an update, so it's probably safe to assume that the last known activity is still current
+            return getTopActivity();
+        }
         else
             return new ComponentName(latestEventPackage, latestEventClassName == null ? "" : latestEventClassName);
     }
