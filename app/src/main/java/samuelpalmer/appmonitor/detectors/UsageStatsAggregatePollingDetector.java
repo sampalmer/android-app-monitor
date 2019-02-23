@@ -31,7 +31,8 @@ public class UsageStatsAggregatePollingDetector extends UsageStatsPollingDetecto
 
         if (apps != null)
             for (UsageStats app : apps)
-                if (app.getLastTimeUsed() > latestEventTime) {
+                // Need to filter out the "android" package since it comes up when the screen is locked even though it isn't really an app or activity
+                if (app.getPackageName() != null && !app.getPackageName().equals("android") && app.getLastTimeUsed() > latestEventTime) {
                     latestEventPackage = app.getPackageName();
                     latestEventTime = app.getLastTimeUsed();
                 }
