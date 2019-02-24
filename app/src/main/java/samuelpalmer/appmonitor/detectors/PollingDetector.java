@@ -2,13 +2,17 @@ package samuelpalmer.appmonitor.detectors;
 
 import android.content.ComponentName;
 import android.content.Context;
+import android.os.Handler;
 
 abstract class PollingDetector extends Detector {
 
     private static final int POLL_INTERVAL_MILLIS = 500;
 
+    private final Handler handler;
+
     public PollingDetector(Context context, Listener listener) {
         super(context, listener);
+        this.handler = new Handler();
     }
 
     @Override

@@ -3,7 +3,6 @@ package samuelpalmer.appmonitor.detectors;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
-import android.os.Handler;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -14,7 +13,6 @@ public abstract class Detector {
 
     protected final Context context;
     private final Listener listener;
-    protected final Handler handler;
 
     private ComponentName topActivity;
 
@@ -26,7 +24,6 @@ public abstract class Detector {
 
         this.context = context;
         this.listener = listener;
-        this.handler = new Handler();
     }
 
     public abstract boolean hasPermission();
