@@ -10,7 +10,7 @@ import android.util.Log;
 @TargetApi(Build.VERSION_CODES.LOLLIPOP)
 public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
 
-    private long previousPollActivityTime;
+    private long lastActivityTime;
 
     public UsageStatsEventsPollingDetector(Context context, Listener listener) {
         super(context, listener);
@@ -19,15 +19,15 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
     @Override
     public void start() {
         super.start();
-        previousPollActivityTime = 0;
+        lastActivityTime = 0;
     }
 
     @Override
     protected ComponentName pollInternal() {
         long nowMillis = System.currentTimeMillis();
 
-        // Only looking back as far as the last update to minimise resource usage
-        UsageEvents usageEvents = usageStatsManager.queryEvents(previousPollActivityTime > 0 ? previousPollActivityTime - 1 : 0, nowMillis);
+        // Only looking back as far as the last known activity to minimise resource usage
+        UsageEvents usageEvents = usageStatsManager.queryEvents(lastActivityTime > 0 ? lastActivityTime - 1 : 0, nowMillis);
         boolean gotEvents = false;
         long latestEventTime = -1;
         String latestEventPackage = null;
@@ -59,8 +59,8 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
             throw new RuntimeException("Didn't get any usage events. Usage permission is probably missing.");
         }
 
-        if (latestEventTime > previousPollActivityTime)
-            previousPollActivityTime = latestEventTime;
+        if (latestEventTime > lastActivityTime)
+            lastActivityTime = latestEventTime;
 
         if (latestEventPackage == null) {
             Log.w(getClass().getSimpleName(), "Didn't find the top activity. Re-using last known activity.");
