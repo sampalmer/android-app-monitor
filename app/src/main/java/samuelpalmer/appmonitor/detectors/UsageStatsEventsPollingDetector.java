@@ -24,10 +24,10 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
 
     @Override
     protected ComponentName pollInternal() {
-        long now = System.currentTimeMillis();
+        long nowMillis = System.currentTimeMillis();
 
         // Only looking back as far as the last update to minimise resource usage
-        UsageEvents usageEvents = usageStatsManager.queryEvents(previousPollActivityTime > 0 ? previousPollActivityTime - 1 : 0, now);
+        UsageEvents usageEvents = usageStatsManager.queryEvents(previousPollActivityTime > 0 ? previousPollActivityTime - 1 : 0, nowMillis);
         boolean gotEvents = false;
         long latestEventTime = -1;
         String latestEventPackage = null;
@@ -53,6 +53,8 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
 
         // TODO: Do something properly here
         if (!gotEvents) {
+            // Apparently some devices report that permission is granted when it's actually not, resulting in this situation.
+            // See https://stackoverflow.com/a/43583005/238753.
             Log.w(getClass().getSimpleName(), "Didn't get any usage events. Usage permission is probably missing.");
             throw new RuntimeException("Didn't get any usage events. Usage permission is probably missing.");
         }
@@ -61,7 +63,7 @@ public class UsageStatsEventsPollingDetector extends UsageStatsPollingDetector {
             previousPollActivityTime = latestEventTime;
 
         if (latestEventPackage == null) {
-            Log.w(getClass().getSimpleName(), "Didn't find the top activity. This shouldn't be possible.");
+            Log.w(getClass().getSimpleName(), "Didn't find the top activity. Re-using last known activity.");
 
             // We didn't get an update, so it's probably safe to assume that the last known activity is still current
             return getTopActivity();
