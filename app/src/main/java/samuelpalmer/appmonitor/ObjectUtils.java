@@ -1,7 +1,5 @@
 package samuelpalmer.appmonitor;
 
-import java.util.Objects;
-
 public abstract class ObjectUtils {
     @SuppressWarnings("BooleanMethodIsAlwaysInverted")
     public static boolean equals(Object a, Object b) {
